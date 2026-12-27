@@ -1,0 +1,83 @@
+.storefront-loading body { overflow: hidden; }
+.storefront-loading body > :not(.storefront-loader) { visibility: hidden; }
+
+.storefront-loader {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 24px;
+  background: radial-gradient(ellipse at 50% 40%, #f7ecf1, var(--paper) 69%);
+}
+
+.loader-content {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+}
+
+.loader-art {
+  position: relative;
+  isolation: isolate;
+  width: clamp(160px, 63vw, 264px);
+  aspect-ratio: 1;
+  margin-bottom: 10px;
+  --cream-edge: 73.15% 72.25%, 75.2% 72.5%, 77% 74.9%, 79.4% 76.6%, 80.2% 78.3%,
+    82.9% 80.8%, 82.7% 83%, 81.5% 84.5%, 78.8% 85.55%, 74.5% 86.35%, 70.7% 86.25%,
+    66.3% 85.35%, 63.2% 85.05%, 62.2% 83.55%, 62.05% 81.2%, 63.4% 79.45%,
+    65.15% 78.15%, 65.5% 76.8%, 67.5% 75.6%, 71.7% 74.5%, 72.7% 73.55%, 73.15% 72.25%;
+}
+
+.loader-art::before {
+  position: absolute;
+  inset: 9% 4% 13% 2%;
+  border-radius: 47% 53% 58% 42%;
+  background: #eee3ed;
+  content: "";
+}
+
+.loader-layer { position: absolute; inset: 0; }
+.storefront-loading .loader-layer { background: url("assets/hedgehog-piping.png") center / contain no-repeat; }
+.loader-cream, .loader-stream { display: none; }
+
+.loader-name { font: 600 clamp(1.7rem, 5vw, 2.25rem)/1.1 var(--serif); letter-spacing: -.055em; }
+.loader-status { color: var(--muted); font-size: .9rem; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (clip-path: polygon(evenodd, 0 0, 100% 0, 0 100%)) {
+    .loader-body {
+      clip-path: polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, var(--cream-edge), 0 0);
+    }
+    .loader-cream {
+      display: block;
+      clip-path: polygon(var(--cream-edge));
+      transform-origin: 73.5% 86%;
+      animation: pipe-icing 1.55s ease-out both;
+    }
+    .loader-stream {
+      position: absolute;
+      display: block;
+      top: 72.4%;
+      left: 73%;
+      width: 1.15%;
+      height: 6.3%;
+      border-radius: 50%;
+      background: #b684b8;
+      transform-origin: top center;
+      animation: pipe-stream 1.55s ease-out both;
+    }
+  }
+}
+
+@keyframes pipe-icing {
+  from { transform: scaleY(.53); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes pipe-stream {
+  from { transform: scaleY(1.08); }
+  to { transform: scaleY(0); }
+}
