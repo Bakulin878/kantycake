@@ -100,8 +100,8 @@ h2 { font-size: clamp(2.15rem, 3.75vw, 3.5rem); letter-spacing: -.045em; }
 .text-link span { margin-inline-start: 4px; }
 .hero-figure { position: relative; min-height: 100%; background: #c9bdae; }
 .hero-figure > img { position: absolute; height: 100%; object-fit: cover; object-position: 54% 39%; }
-.hero-mascot { position: absolute; bottom: 12px; left: clamp(10px, 2vw, 24px); width: clamp(130px, 13.6vw, 195px); }
-.hero-mascot::before { content: ""; position: absolute; inset: 21% 10% 12%; border-radius: 47% 53% 45% 55%; background: var(--lavender); }
+.hero-mascot { position: absolute; bottom: 12px; left: clamp(10px, 2vw, 24px); width: clamp(130px, 13.6vw, 130px); }
+/* .hero-mascot::before { content: ""; position: absolute; inset: 21% 10% 12%; border-radius: 47% 53% 45% 55%; background: var(--lavender); } */
 .hero-mascot img { position: relative; height: auto; }
 .hero-figure figcaption { position: absolute; bottom: 21px; right: 21px; max-width: calc(100% - 42px); background: var(--surface); padding: 11px 15px; border-radius: 32px; }
 .hero-figure strong, .hero-figure small { display: block; }
