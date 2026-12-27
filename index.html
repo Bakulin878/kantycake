@@ -10,7 +10,9 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="mascot-motion.css">
   <link rel="stylesheet" href="loader.css">
+  <link rel="stylesheet" href="cookies.css">
   <link rel="icon" type="image/png" href="assets/hedgehog.png?v=2">
+  <script defer src="cookies.js"></script>
   <script defer src="monitoring.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -85,6 +87,19 @@
     </div>
   </header>
 
+  <section class="cookie-banner" id="cookie-banner" aria-labelledby="cookie-title" hidden>
+    <div class="cookie-header">
+      <h2 id="cookie-title" tabindex="-1">Настройки cookie</h2>
+      <button class="icon-button" id="cookie-close" type="button" aria-label="Закрыть настройки cookie" hidden>×</button>
+    </div>
+    <p>Файл cookie запоминает ваш выбор на 180 дней, а корзина хранится в этом браузере. Если разрешите, Sentry будет получать технические сведения об ошибках сайта.</p>
+    <p class="cookie-status" id="cookie-status" role="status"></p>
+    <div class="cookie-actions">
+      <button class="button secondary" id="cookie-essential" type="button">Только необходимые</button>
+      <button class="button secondary" id="cookie-diagnostics" type="button">Разрешить диагностику</button>
+    </div>
+  </section>
+
   <main id="top">
     <section class="hero shell" aria-labelledby="hero-title">
       <div class="hero-copy">
@@ -153,7 +168,11 @@
     <div class="shell footer-inner">
       <a class="wordmark" href="#top"><img class="brand-mark" src="assets/hedgehog.png?v=2" width="42" height="42" alt=""> KantyCake</a>
       <p>Торты и десерты на заказ · Уфа</p>
-      <div class="footer-links"><a href="https://t.me/adelinadelina">Telegram</a><a href="https://wa.me/79276388900">WhatsApp</a></div>
+      <div class="footer-links">
+        <a href="https://t.me/adelinadelina">Telegram</a>
+        <a href="https://wa.me/79276388900">WhatsApp</a>
+        <button class="cookie-settings" id="cookie-settings" type="button" aria-controls="cookie-banner" aria-expanded="false" hidden>Настройки cookie</button>
+      </div>
     </div>
   </footer>
 

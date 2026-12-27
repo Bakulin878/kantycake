@@ -12,8 +12,11 @@
   };
   const errorTypes = new Set(["Error", "TypeError", "ReferenceError", "SyntaxError", "RangeError", "URIError", "AggregateError"]);
   let sdkReady;
+  let sdkInitialized = false;
 
   function prepareEvent(event) {
+    if (!window.KantyCakeConsent?.allowsDiagnostics()) return null;
+
     const component = Object.hasOwn(messages, event.tags?.component) ? event.tags.component : "site";
     const exception = event.exception?.values?.[0];
     const frames = (exception?.stacktrace?.frames || [])
@@ -49,16 +52,23 @@
       script.addEventListener("load", () => resolve(window.Sentry), { once: true });
       script.addEventListener("error", reject, { once: true });
       document.head.append(script);
-    }).then((sdk) => {
-      sdk.init({ dsn, defaultIntegrations: false, sendDefaultPii: false, sendClientReports: false, beforeSend: prepareEvent });
-      return sdk;
     });
   }
 
   function capture(error, component) {
+    if (!window.KantyCakeConsent?.allowsDiagnostics()) return;
+
     sdkReady ??= loadSdk();
     const exception = error instanceof Error ? error : new Error("KantyCake browser error");
-    sdkReady.then((sdk) => sdk.captureException(exception, { tags: { component } })).catch(() => {
+    sdkReady.then((sdk) => {
+      if (!window.KantyCakeConsent?.allowsDiagnostics()) return;
+
+      if (!sdkInitialized) {
+        sdk.init({ dsn, defaultIntegrations: false, sendDefaultPii: false, sendClientReports: false, beforeSend: prepareEvent });
+        sdkInitialized = true;
+      }
+      sdk.captureException(exception, { tags: { component } });
+    }).catch(() => {
       // Blocking the monitoring provider must never interrupt the storefront.
     });
   }
