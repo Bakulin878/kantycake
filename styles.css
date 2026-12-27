@@ -191,6 +191,8 @@ input[type="radio"] { accent-color: var(--plum-dark); }
 .radio-option strong, .radio-option small { display: block; }
 .radio-option small { color: var(--muted); font-weight: 400; }
 .checkout-form .amount { padding-top: 10px; border-top: 1px solid var(--line); }
+.checkout-error { padding: 9px 11px; border: 1px solid #d5b9c9; border-radius: 7px; color: var(--plum-dark); }
+.checkout-error a { text-decoration: underline; }
 .order-preview pre { white-space: pre-wrap; overflow-wrap: anywhere; background: var(--lavender); padding: 15px; border-radius: 8px; margin: 0; font: .88rem/1.52 var(--sans); }
 
 @media (max-width: 1120px) {

@@ -363,20 +363,27 @@ checkout.elements.phone.addEventListener("input", (event) => event.target.setCus
 checkout.addEventListener("submit", (event) => {
   event.preventDefault();
   if (!cart.length) return;
-  const { date, phone, name, address } = checkout.elements;
-  date.min = todayInUfa();
-  name.value = name.value.trim();
-  address.value = address.value.trim();
-  const digits = phone.value.replace(/\D/g, "");
-  if (digits.length < 10 || digits.length > 15 || !/^\+?[\d\s()-]+$/.test(phone.value.trim())) {
-    phone.setCustomValidity("Укажите номер телефона, по которому Аделина сможет связаться с вами.");
+  const errorNotice = $("checkout-error");
+  errorNotice.hidden = true;
+  try {
+    const { date, phone, name, address } = checkout.elements;
+    date.min = todayInUfa();
+    name.value = name.value.trim();
+    address.value = address.value.trim();
+    const digits = phone.value.replace(/\D/g, "");
+    if (digits.length < 10 || digits.length > 15 || !/^\+?[\d\s()-]+$/.test(phone.value.trim())) {
+      phone.setCustomValidity("Укажите номер телефона, по которому Аделина сможет связаться с вами.");
+    }
+    if (!checkout.reportValidity()) return;
+    const message = orderText(new FormData(checkout));
+    $("send-order").href = `https://wa.me/79276388900?text=${encodeURIComponent(message)}`;
+    $("order-message").textContent = message;
+    $("copy-status").textContent = "";
+    showCartView("preview");
+  } catch (error) {
+    errorNotice.hidden = false;
+    window.KantyCakeMonitoring?.capture(error, "checkout");
   }
-  if (!checkout.reportValidity()) return;
-  const message = orderText(new FormData(checkout));
-  $("order-message").textContent = message;
-  $("send-order").href = `https://wa.me/79276388900?text=${encodeURIComponent(message)}`;
-  $("copy-status").textContent = "";
-  showCartView("preview");
 });
 
 $("copy-order").addEventListener("click", async () => {
