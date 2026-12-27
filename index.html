@@ -10,6 +10,19 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="mascot-motion.css">
   <link rel="icon" type="image/png" href="assets/hedgehog.png?v=2">
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      if (document.querySelector("#products .product-card")) return;
+
+      // Keep the document alive so Sentry can deliver the startup error.
+      const recovery = document.createElement("iframe");
+      recovery.src = "error.html";
+      recovery.title = "Каталог KantyCake не загрузился";
+      recovery.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0";
+      document.title = "Каталог не загрузился — KantyCake";
+      document.body.replaceChildren(recovery);
+    }, { once: true });
+  </script>
   <script defer src="monitoring.js"></script>
   <script defer src="app.js"></script>
 </head>
