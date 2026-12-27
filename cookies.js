@@ -25,14 +25,21 @@
     }
   }
 
-  function showBanner() {
+  function showChoice() {
     const choice = storageFailed ? "" : readChoice();
+    const labels = {
+      [diagnostics]: "Диагностика включена.",
+      [essential]: "Диагностика выключена.",
+    };
+    status.textContent = labels[choice] ?? (banner ? "" : "Выбор ещё не сохранён. Диагностика выключена.");
+  }
+
+  function showBanner() {
+    showChoice();
     close.hidden = !openedFromFooter;
-    status.textContent = choice === diagnostics ? "Диагностика включена." :
-      choice === essential ? "Диагностика выключена." : "";
     banner.hidden = false;
     settings.setAttribute("aria-expanded", "true");
-    if (openedFromFooter) title.focus();
+    if (openedFromFooter) title.focus({ preventScroll: true });
   }
 
   function hideBanner() {
@@ -51,16 +58,29 @@
       storageFailed = true;
     }
 
-    if (storageFailed && choice === diagnostics) {
+    if (storageFailed && (!banner || choice === diagnostics)) {
       status.textContent = "Браузер не сохранил выбор. Диагностика выключена.";
       return;
     }
-    hideBanner();
+    if (banner) hideBanner();
+    else showChoice();
   }
 
   window.KantyCakeConsent = {
     allowsDiagnostics: () => !storageFailed && readChoice() === diagnostics,
   };
+
+  document.getElementById("cookie-essential").addEventListener("click", () => saveChoice(essential));
+  document.getElementById("cookie-diagnostics").addEventListener("click", () => saveChoice(diagnostics));
+
+  if (!banner) {
+    showChoice();
+    document.getElementById("cookie-controls").hidden = false;
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) showChoice();
+    });
+    return;
+  }
 
   settings.addEventListener("click", () => {
     openedFromFooter = true;
@@ -70,9 +90,12 @@
   banner.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && openedFromFooter) hideBanner();
   });
-  document.getElementById("cookie-essential").addEventListener("click", () => saveChoice(essential));
-  document.getElementById("cookie-diagnostics").addEventListener("click", () => saveChoice(diagnostics));
-
+  window.addEventListener("pageshow", (event) => {
+    if (!event.persisted) return;
+    if (openedFromFooter) showChoice();
+    else if (readChoice()) hideBanner();
+    else showBanner();
+  });
   settings.hidden = false;
   if (!readChoice()) showBanner();
 })();
