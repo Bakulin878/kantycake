@@ -2,8 +2,8 @@
 
 (() => {
   const name = "kantycake_consent";
-  const essential = "v1-essential";
-  const diagnostics = "v1-diagnostics";
+  const essential = "v2-essential";
+  const accepted = "v2-accepted";
   const maxAge = 180 * 24 * 60 * 60;
   const path = new URL(".", document.currentScript.src).pathname;
   const banner = document.getElementById("cookie-banner");
@@ -19,7 +19,7 @@
       const entry = document.cookie.split(";").map((item) => item.trim())
         .find((item) => item.startsWith(`${name}=`));
       const value = entry?.slice(name.length + 1);
-      return value === essential || value === diagnostics ? value : "";
+      return value === essential || value === accepted ? value : "";
     } catch {
       return "";
     }
@@ -28,7 +28,7 @@
   function showChoice() {
     const choice = storageFailed ? "" : readChoice();
     const labels = {
-      [diagnostics]: "Диагностика включена.",
+      [accepted]: "Политика принята. Диагностика включена.",
       [essential]: "Диагностика выключена.",
     };
     status.textContent = labels[choice] ?? (banner ? "" : "Выбор ещё не сохранён. Диагностика выключена.");
@@ -58,7 +58,7 @@
       storageFailed = true;
     }
 
-    if (storageFailed && (!banner || choice === diagnostics)) {
+    if (storageFailed && (!banner || choice === accepted)) {
       status.textContent = "Браузер не сохранил выбор. Диагностика выключена.";
       return;
     }
@@ -67,11 +67,11 @@
   }
 
   window.KantyCakeConsent = {
-    allowsDiagnostics: () => !storageFailed && readChoice() === diagnostics,
+    allowsDiagnostics: () => !storageFailed && readChoice() === accepted,
   };
 
   document.getElementById("cookie-essential").addEventListener("click", () => saveChoice(essential));
-  document.getElementById("cookie-diagnostics").addEventListener("click", () => saveChoice(diagnostics));
+  document.getElementById("cookie-accept").addEventListener("click", () => saveChoice(accepted));
 
   if (!banner) {
     showChoice();

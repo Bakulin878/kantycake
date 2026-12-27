@@ -22,7 +22,7 @@
   <main class="shell cookie-policy">
     <div class="cookie-policy-intro">
       <h1>Политика cookie</h1>
-      <p>Как KantyCake запоминает ваш выбор и корзину и какие сведения об ошибках получает Sentry.</p>
+      <p>Как KantyCake сохраняет корзину и ваши настройки и когда отправляет отчёты об ошибках.</p>
     </div>
 
     <div class="cookie-policy-layout">
@@ -39,8 +39,8 @@
           <p>Cookie — небольшая запись, которую сайт может прочитать при следующем посещении. Для корзины KantyCake использует отдельное хранилище браузера.</p>
           <dl class="cookie-policy-storage">
             <div>
-              <dt>Выбор диагностики <code>kantycake_consent</code></dt>
-              <dd>Файл cookie запоминает согласие или отказ на 180 дней. При смене выбора срок начинается заново.</dd>
+              <dt>Настройки cookie <code>kantycake_consent</code></dt>
+              <dd>Файл cookie запоминает принятие политики или выбор «Только необходимые» на 180 дней. При смене выбора срок начинается заново.</dd>
             </div>
             <div>
               <dt>Корзина <code>kantycake-cart-v1</code></dt>
@@ -51,8 +51,7 @@
 
         <section id="diagnostics" aria-labelledby="diagnostics-title">
           <h2 id="diagnostics-title">Диагностика ошибок</h2>
-          <p>Если вы разрешили диагностику и на сайте произошёл сбой, KantyCake загружает Sentry и отправляет технический отчёт. В нём могут быть время, тип ошибки, участок сайта и строка кода. Сайт исключает из отчёта содержимое формы заказа и историю действий.</p>
-          <p>Подробнее о сервисе можно узнать в <a href="https://sentry.io/privacy/">политике конфиденциальности Sentry</a>.</p>
+          <p>Когда вы нажимаете «Принять» и на сайте происходит сбой, KantyCake отправляет технический отчёт об ошибке. В отчёт могут входить время, тип ошибки, участок сайта и строка кода. Сайт исключает из отчёта содержимое формы заказа и историю действий.</p>
         </section>
 
         <section id="preferences" aria-labelledby="preferences-title">
@@ -62,7 +61,7 @@
             <p class="cookie-status" id="cookie-status" role="status"></p>
             <div class="cookie-actions">
               <button class="button secondary" type="button" id="cookie-essential">Только необходимые</button>
-              <button class="button secondary" type="button" id="cookie-diagnostics">Разрешить диагностику</button>
+              <button class="button secondary" type="button" id="cookie-accept">Принять</button>
             </div>
           </div>
           <p>Чтобы сбросить выбор и сохранённую корзину, очистите данные сайта в настройках браузера. При следующем посещении главная страница снова предложит сделать выбор.</p>

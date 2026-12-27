@@ -87,18 +87,15 @@
     </div>
   </header>
 
-  <section class="cookie-banner" id="cookie-banner" aria-labelledby="cookie-title" hidden>
-    <div class="cookie-header">
-      <h2 id="cookie-title" tabindex="-1">Мы используем cookie</h2>
-      <button class="icon-button" id="cookie-close" type="button" aria-label="Закрыть настройки cookie" hidden>×</button>
+  <section class="cookie-banner" id="cookie-banner" aria-label="Настройки cookie" hidden>
+    <img class="cookie-mascot" src="assets/hedgehog-cookie.png" width="72" height="72" alt="" decoding="async">
+    <div class="cookie-copy">
+      <p id="cookie-title" tabindex="-1">Принимая <a href="cookie-policy.html">политику cookie</a>, вы разрешаете диагностику ошибок сайта.</p>
+      <button class="cookie-essential" id="cookie-essential" type="button">Только необходимые</button>
+      <p class="cookie-status" id="cookie-status" role="status"></p>
     </div>
-    <p>Корзина сохраняется в браузере. Диагностика ошибок включается с вашего разрешения.</p>
-    <a class="text-link cookie-policy-link" href="cookie-policy.html">Политика cookie</a>
-    <p class="cookie-status" id="cookie-status" role="status"></p>
-    <div class="cookie-actions">
-      <button class="button secondary" id="cookie-essential" type="button">Только необходимые</button>
-      <button class="button secondary" id="cookie-diagnostics" type="button">Разрешить диагностику</button>
-    </div>
+    <button class="button secondary cookie-accept" id="cookie-accept" type="button">Принять</button>
+    <button class="icon-button cookie-close" id="cookie-close" type="button" aria-label="Закрыть настройки cookie" hidden>×</button>
   </section>
 
   <main id="top">
