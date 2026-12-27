@@ -119,7 +119,7 @@ function renderCatalog(category) {
     return `
       <article class="product-card">
         <button class="product-photo" type="button" data-product="${product.id}" aria-label="Открыть карточку: ${product.name}">
-          <img src="${imagePath(product)}" alt="${product.name} KantyCake" ${catalog.indexOf(product) > 3 ? 'loading="lazy"' : ""} width="600" height="510">
+          <img src="${imagePath(product)}" alt="${product.name} KantyCake" ${catalog.indexOf(product) > 3 ? 'loading="lazy"' : ""} width="600" height="600">
         </button>
         <div class="product-content">
           <h3>${product.name}</h3>
