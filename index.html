@@ -32,15 +32,44 @@
     (() => {
       const page = document.documentElement;
       const loader = document.getElementById("storefront-loader");
-      const reveal = setTimeout(() => {
+      const seenCookie = "kantycake_loader_seen=1";
+
+      function shouldShowFirstVisit() {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+
+        try {
+          const hasSeenLoader = () => document.cookie.split(";").some((entry) => entry.trim() === seenCookie);
+          if (hasSeenLoader()) return false;
+
+          const path = new URL(".", location.href).pathname;
+          const secure = location.protocol === "https:" ? "; Secure" : "";
+          document.cookie = `${seenCookie}; Path=${path}; Max-Age=31536000; SameSite=Lax${secure}`;
+          return hasSeenLoader();
+        } catch {
+          return false;
+        }
+      }
+
+      function showLoader() {
         page.classList.add("storefront-loading");
         loader.hidden = false;
-      }, 160);
+      }
+
+      const firstVisit = shouldShowFirstVisit();
+      const earliestFinish = performance.now() + (firstVisit ? 2400 : 0);
+      const reveal = firstVisit ? undefined : setTimeout(showLoader, 160);
+      if (firstVisit) showLoader();
 
       function finishLoading() {
         clearTimeout(reveal);
         loader.hidden = true;
         page.classList.remove("storefront-loading");
+      }
+
+      function finishWhenReady() {
+        const remaining = earliestFinish - performance.now();
+        if (remaining > 0) setTimeout(finishLoading, remaining);
+        else finishLoading();
       }
 
       document.addEventListener("DOMContentLoaded", () => {
@@ -58,14 +87,14 @@
 
         const heroImage = document.querySelector(".hero-figure > img");
         if (!heroImage || heroImage.complete) {
-          finishLoading();
+          finishWhenReady();
           return;
         }
 
-        const timeout = setTimeout(finishLoading, 1800);
+        const timeout = setTimeout(finishWhenReady, 1800);
         function finishOnImage() {
           clearTimeout(timeout);
-          finishLoading();
+          finishWhenReady();
         }
         heroImage.addEventListener("load", finishOnImage, { once: true });
         heroImage.addEventListener("error", finishOnImage, { once: true });
