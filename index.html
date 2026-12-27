@@ -8,6 +8,7 @@
   <meta name="sentry-dsn" content="https://4b7e0a236dc7a78e688730021e33e36d@o4507785983623168.ingest.de.sentry.io/4512673351139408">
   <title>KantyCake — торты и десерты на заказ в Уфе</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="mascot-motion.css">
   <link rel="icon" type="image/png" href="assets/hedgehog.png?v=2">
   <script defer src="monitoring.js"></script>
   <script defer src="app.js"></script>
@@ -41,7 +42,13 @@
       </div>
       <figure class="hero-figure">
         <img src="assets/hero.jpg" alt="Аделина, кондитер KantyCake, рядом со своими десертами" fetchpriority="high">
-        <span class="hero-mascot"><img src="assets/hedgehog.png?v=2" width="512" height="512" alt="Ёжик, талисман KantyCake, с сиреневым капкейком"></span>
+        <span class="hero-mascot">
+          <span class="mascot-character">
+            <img src="assets/hedgehog.png?v=2" width="512" height="512" alt="Ёжик, талисман KantyCake, с сиреневым капкейком">
+            <span class="mascot-eye mascot-eye-near" aria-hidden="true"></span>
+            <span class="mascot-eye mascot-eye-far" aria-hidden="true"></span>
+          </span>
+        </span>
         <figcaption><strong>Аделина</strong><small>Кондитер KantyCake</small></figcaption>
       </figure>
     </section>
