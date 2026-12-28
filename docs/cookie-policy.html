@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Какие cookie использует KantyCake, где сохраняется корзина и как настроить диагностику ошибок.">
+  <meta name="theme-color" content="#f8f4ed">
+  <title>Политика cookie — KantyCake</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/cookies.css">
+  <link rel="icon" type="image/png" href="assets/hedgehog.png?v=2">
+  <script defer src="js/cookies.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="index.html" aria-label="KantyCake, главная"><img class="brand-mark" src="assets/hedgehog.png?v=2" width="42" height="42" alt=""> KantyCake</a>
+      <a class="text-link" href="index.html#catalog">К каталогу <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <main class="shell cookie-policy">
+    <div class="cookie-policy-intro">
+      <h1>Политика cookie</h1>
+      <p>Как KantyCake сохраняет корзину и ваши настройки и когда отправляет отчёты об ошибках.</p>
+    </div>
+
+    <div class="cookie-policy-layout">
+      <nav class="cookie-policy-nav" aria-label="Разделы политики cookie">
+        <a class="text-link" href="#storage">Хранение в браузере</a>
+        <a class="text-link" href="#diagnostics">Диагностика ошибок</a>
+        <a class="text-link" href="#preferences">Управление выбором</a>
+        <a class="text-link" href="#contact">Контакты</a>
+      </nav>
+
+      <div class="cookie-policy-body">
+        <section id="storage" aria-labelledby="storage-title">
+          <h2 id="storage-title">Что хранится в браузере</h2>
+          <p>Cookie — небольшая запись, которую сайт может прочитать при следующем посещении. Для корзины KantyCake использует отдельное хранилище браузера.</p>
+          <dl class="cookie-policy-storage">
+            <div>
+              <dt>Настройки cookie <code>kantycake_consent</code></dt>
+              <dd>Файл cookie запоминает принятие политики или выбор «Только необходимые» на 180 дней. При смене выбора срок начинается заново.</dd>
+            </div>
+            <div>
+              <dt>Первый показ анимации <code>kantycake_loader_seen</code></dt>
+              <dd>Браузер запоминает на 365 дней, что вступительная анимация уже показывалась. Эта отметка нужна, чтобы не задерживать следующие открытия главной страницы.</dd>
+            </div>
+            <div>
+              <dt>Корзина <code>kantycake-cart-v1</code></dt>
+              <dd>В <code>localStorage</code> сохраняются выбранные десерты, начинки и количество. У корзины нет заданного срока хранения, а содержимое меняется при редактировании корзины или очистке данных сайта.</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section id="diagnostics" aria-labelledby="diagnostics-title">
+          <h2 id="diagnostics-title">Диагностика ошибок</h2>
+          <p>Когда вы нажимаете «Принять» и на сайте происходит сбой, KantyCake отправляет технический отчёт об ошибке. В отчёт могут входить время, тип ошибки, участок сайта и строка кода. Сайт исключает из отчёта содержимое формы заказа и историю действий.</p>
+        </section>
+
+        <section id="preferences" aria-labelledby="preferences-title">
+          <h2 id="preferences-title">Как изменить выбор</h2>
+          <p>Выберите «Только необходимые», чтобы оставить сохранение корзины и выключить отправку новых отчётов. Изменить решение можно здесь или через «Настройки cookie» внизу главной страницы.</p>
+          <div class="cookie-policy-controls" id="cookie-controls" hidden>
+            <p class="cookie-status" id="cookie-status" role="status"></p>
+            <div class="cookie-actions">
+              <button class="button secondary" type="button" id="cookie-essential">Только необходимые</button>
+              <button class="button secondary" type="button" id="cookie-accept">Принять</button>
+            </div>
+          </div>
+          <p>Чтобы сбросить выбор и сохранённую корзину, очистите данные сайта в настройках браузера. При следующем посещении главная страница снова предложит сделать выбор.</p>
+        </section>
+
+        <section id="contact" aria-labelledby="contact-title">
+          <h2 id="contact-title">Куда обратиться с вопросами</h2>
+          <p>Если у вас есть вопросы о cookie KantyCake, <a href="https://t.me/adelinadelina">напишите Аделине в Telegram</a>.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="wordmark" href="index.html"><img class="brand-mark" src="assets/hedgehog.png?v=2" width="42" height="42" alt=""> KantyCake</a>
+      <p>Торты и десерты на заказ · Уфа</p>
+    </div>
+  </footer>
+</body>
+</html>

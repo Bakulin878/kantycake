@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="KantyCake — торты, бенто и десерты на заказ в Уфе от кондитера Аделины.">
+  <meta name="theme-color" content="#f8f4ed">
+  <meta name="sentry-dsn" content="https://4b7e0a236dc7a78e688730021e33e36d@o4507785983623168.ingest.de.sentry.io/4512673351139408">
+  <title>KantyCake — торты и десерты на заказ в Уфе</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/mascot-motion.css">
+  <link rel="stylesheet" href="css/loader.css">
+  <link rel="stylesheet" href="css/cookies.css">
+  <link rel="icon" type="image/png" href="assets/hedgehog.png?v=2">
+  <script defer src="js/cookies.js"></script>
+  <script defer src="js/monitoring.js"></script>
+  <script defer src="js/app.js"></script>
+</head>
+<body>
+  <div class="storefront-loader" id="storefront-loader" role="status" hidden>
+    <div class="loader-content">
+      <div class="loader-art" aria-hidden="true">
+        <span class="loader-layer loader-body"></span>
+        <span class="loader-stream"></span>
+        <span class="loader-layer loader-cream"></span>
+      </div>
+      <p class="loader-name">KantyCake</p>
+      <p class="loader-status">Загружаем каталог…</p>
+    </div>
+  </div>
+  <script>
+    (() => {
+      const page = document.documentElement;
+      const loader = document.getElementById("storefront-loader");
+      const seenCookie = "kantycake_loader_seen=1";
+
+      function shouldShowFirstVisit() {
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
+
+        try {
+          const hasSeenLoader = () => document.cookie.split(";").some((entry) => entry.trim() === seenCookie);
+          if (hasSeenLoader()) return false;
+
+          const path = new URL(".", location.href).pathname;
+          const secure = location.protocol === "https:" ? "; Secure" : "";
+          document.cookie = `${seenCookie}; Path=${path}; Max-Age=31536000; SameSite=Lax${secure}`;
+          return hasSeenLoader();
+        } catch {
+          return false;
+        }
+      }
+
+      function showLoader() {
+        page.classList.add("storefront-loading");
+        loader.hidden = false;
+      }
+
+      const firstVisit = shouldShowFirstVisit();
+      const earliestFinish = performance.now() + (firstVisit ? 2400 : 0);
+      const reveal = firstVisit ? undefined : setTimeout(showLoader, 160);
+      if (firstVisit) showLoader();
+
+      function finishLoading() {
+        clearTimeout(reveal);
+        loader.hidden = true;
+        page.classList.remove("storefront-loading");
+      }
+
+      function finishWhenReady() {
+        const remaining = earliestFinish - performance.now();
+        if (remaining > 0) setTimeout(finishLoading, remaining);
+        else finishLoading();
+      }
+
+      document.addEventListener("DOMContentLoaded", () => {
+        if (!document.querySelector("#products .product-card")) {
+          finishLoading();
+          // Keep the document alive so Sentry can deliver the startup error.
+          const recovery = document.createElement("iframe");
+          recovery.src = "error.html";
+          recovery.title = "Каталог KantyCake не загрузился";
+          recovery.style.cssText = "position:fixed;inset:0;width:100%;height:100%;border:0";
+          document.title = "Каталог не загрузился — KantyCake";
+          document.body.replaceChildren(recovery);
+          return;
+        }
+
+        const heroImage = document.querySelector(".hero-figure > img");
+        if (!heroImage || heroImage.complete) {
+          finishWhenReady();
+          return;
+        }
+
+        const timeout = setTimeout(finishWhenReady, 1800);
+        function finishOnImage() {
+          clearTimeout(timeout);
+          finishWhenReady();
+        }
+        heroImage.addEventListener("load", finishOnImage, { once: true });
+        heroImage.addEventListener("error", finishOnImage, { once: true });
+      }, { once: true });
+    })();
+  </script>
+  <a class="skip-link" href="#catalog">Перейти к каталогу</a>
+  <header class="site-header">
+    <div class="shell header-inner">
+      <a class="wordmark" href="#top" aria-label="KantyCake, главная"><img class="brand-mark" src="assets/hedgehog.png?v=2" width="42" height="42" alt=""> KantyCake</a>
+      <nav class="main-nav" aria-label="Основное меню">
+        <a href="#catalog">Каталог</a>
+        <a href="#about">Об Аделине</a>
+        <a href="#details">Доставка и оплата</a>
+      </nav>
+      <button class="cart-trigger" type="button" data-open-cart aria-label="Корзина, 0 позиций">
+        <span class="bag-icon" aria-hidden="true"></span><span class="cart-label">Корзина</span><span class="cart-count" id="cart-count">0</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="cookie-banner" id="cookie-banner" aria-label="Настройки cookie" hidden>
+    <img class="cookie-mascot" src="assets/hedgehog-cookie.png" width="72" height="72" alt="" decoding="async">
+    <div class="cookie-copy">
+      <p id="cookie-title" tabindex="-1">Принимая <a href="cookie-policy.html">политику cookie</a>, вы разрешаете диагностику ошибок сайта.</p>
+      <button class="cookie-essential" id="cookie-essential" type="button">Только необходимые</button>
+      <p class="cookie-status" id="cookie-status" role="status"></p>
+    </div>
+    <button class="button secondary cookie-accept" id="cookie-accept" type="button">Принять</button>
+    <button class="icon-button cookie-close" id="cookie-close" type="button" aria-label="Закрыть настройки cookie" hidden>×</button>
+  </section>
+
+  <main id="top">
+    <section class="hero shell" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow location"><span aria-hidden="true"></span> Кондитерская на заказ · Уфа</p>
+        <h1 id="hero-title">Торты для ваших <em>праздников</em></h1>
+        <p class="hero-description">Бенто с вашей надписью, свадебные торты и десерты от Аделины. Выберите вкус и расскажите, к какому дню готовим.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#catalog">Смотреть каталог <span aria-hidden="true">↘</span></a>
+          <a class="text-link" href="https://t.me/adelinadelina">Написать Аделине <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <figure class="hero-figure">
+        <img src="assets/hero.jpg" alt="Аделина, кондитер KantyCake, рядом со своими десертами" fetchpriority="high">
+        <span class="hero-mascot">
+          <span class="mascot-character">
+            <img src="assets/hedgehog.png?v=2" width="512" height="512" alt="Ёжик, талисман KantyCake, с сиреневым капкейком">
+            <span class="mascot-eye mascot-eye-near" aria-hidden="true"></span>
+            <span class="mascot-eye mascot-eye-far" aria-hidden="true"></span>
+          </span>
+        </span>
+        <figcaption><strong>Аделина</strong><small>Кондитер KantyCake</small></figcaption>
+      </figure>
+    </section>
+
+    <section class="catalog-section" id="catalog" aria-labelledby="catalog-title">
+      <div class="shell">
+        <div class="section-heading">
+          <h2 id="catalog-title">Десерты и цены</h2>
+          <p>Выберите основу, начинку и количество. Оформление можно обсудить с Аделиной.</p>
+        </div>
+        <div class="filters" id="catalog-filters" aria-label="Категории каталога">
+          <button type="button" data-category="all" aria-pressed="true">Все десерты</button>
+          <button type="button" data-category="cakes" aria-pressed="false">Торты</button>
+          <button type="button" data-category="bento" aria-pressed="false">Бенто</button>
+          <button type="button" data-category="sets" aria-pressed="false">Наборы</button>
+        </div>
+        <div class="product-grid" id="products"></div>
+        <noscript><p>Чтобы выбрать десерт и собрать заявку, включите JavaScript. Можно также <a href="https://t.me/adelinadelina">написать Аделине в Telegram</a>.</p></noscript>
+      </div>
+    </section>
+
+    <section class="about shell" id="about" aria-labelledby="about-title">
+      <img src="assets/adelina.jpg" alt="Аделина украшает капкейк сиреневым кремом" loading="lazy">
+      <div class="about-copy">
+        <h2 id="about-title">Привет, я Аделина</h2>
+        <p>Готовлю торты и десерты на заказ в Уфе. Помогу выбрать начинку, рассчитать вес торта на гостей и придумать оформление под ваш повод.</p>
+        <p>Если есть фото торта, который вам нравится, пришлите его в переписке. Обсудим, какие детали можно взять за основу.</p>
+        <p>Ёжик — моё любимое животное и талисман KantyCake.</p>
+        <a class="text-link" href="https://t.me/adelinadelina">Обсудить оформление <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+
+    <section class="details-section" id="details" aria-labelledby="details-title">
+      <div class="shell details">
+        <h2 id="details-title">Доставка и оплата</h2>
+        <div class="details-list">
+          <details open><summary>Как оформить заказ?</summary><p>Выберите десерт в каталоге, укажите дату и отправьте заявку. Аделина уточнит, свободна ли дата, и согласует оформление и итоговую стоимость.</p></details>
+          <details><summary>Где забрать десерт?</summary><p>Самовывоз в Уфе, ул. Российская, 10. Если удобнее курьер, укажите доставку в заявке. Её стоимость рассчитывается отдельно.</p></details>
+          <details><summary>Когда вносить предоплату?</summary><p>После согласования заказа Аделина сообщит условия предоплаты. Работа начинается после её получения.</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <a class="wordmark" href="#top"><img class="brand-mark" src="assets/hedgehog.png?v=2" width="42" height="42" alt=""> KantyCake</a>
+      <p>Торты и десерты на заказ · Уфа</p>
+      <div class="footer-links">
+        <a href="https://t.me/adelinadelina">Telegram</a>
+        <a href="https://wa.me/79276388900">WhatsApp</a>
+        <a href="cookie-policy.html">Политика cookie</a>
+        <button class="cookie-settings" id="cookie-settings" type="button" aria-controls="cookie-banner" aria-expanded="false" hidden>Настройки cookie</button>
+      </div>
+    </div>
+  </footer>
+
+  <dialog class="product-dialog" id="product-dialog" aria-labelledby="product-title">
+    <form id="product-form" class="product-form">
+      <button class="icon-button dialog-close" type="button" data-close aria-label="Закрыть карточку">×</button>
+      <img id="product-image" src="assets/cake.jpg" alt="">
+      <div class="product-options">
+        <h2 id="product-title"></h2>
+        <p id="product-description" class="muted"></p>
+        <label id="base-field" hidden>Основа<select id="product-base"></select></label>
+        <label>Начинка<select id="product-filling" required></select></label>
+        <label id="custom-field" hidden>Желаемая начинка<input id="custom-filling" type="text" maxlength="80" placeholder="Например, клубника со сливками"></label>
+        <label id="quantity-select-field" hidden>Количество<select id="product-quantity-select"></select></label>
+        <label id="quantity-input-field" hidden><span id="quantity-input-label">Количество</span><input id="product-quantity-input" type="number" inputmode="decimal"></label>
+        <p class="field-note" id="product-note"></p>
+        <div class="amount"><span id="product-price-label">Стоимость</span><output id="product-total" aria-live="polite"></output></div>
+        <button class="button primary full" type="submit">Добавить в корзину <span aria-hidden="true">+</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="cart-dialog" id="cart-dialog" aria-labelledby="cart-title">
+    <div class="drawer">
+      <header class="drawer-header">
+        <button class="icon-button" id="cart-back" type="button" hidden aria-label="Назад">←</button>
+        <h2 id="cart-title">Корзина</h2>
+        <button class="icon-button drawer-close" type="button" data-close aria-label="Закрыть корзину">×</button>
+      </header>
+      <div class="drawer-body" id="cart-view">
+        <div id="cart-items"></div>
+        <div class="empty-state" id="empty-cart" hidden>
+          <span class="bag-icon" aria-hidden="true"></span><h3>Корзина пока пуста</h3>
+          <p>Выберите торт или набор десертов в каталоге.</p>
+          <a class="button primary" id="return-to-catalog" href="#catalog">Перейти в каталог</a>
+        </div>
+      </div>
+      <div class="drawer-footer" id="cart-footer" hidden>
+        <div class="amount"><span>Предварительная сумма</span><strong id="cart-total"></strong></div>
+        <p class="field-note">Доставка и дополнительный декор рассчитываются отдельно.</p>
+        <button class="button primary full" id="open-checkout" type="button">Перейти к заявке <span aria-hidden="true">→</span></button>
+      </div>
+      <form class="drawer-body checkout-form" id="checkout-form" hidden>
+        <p class="muted">Аделина подтвердит дату, детали заказа и окончательную стоимость.</p>
+        <div class="form-row">
+          <label>Имя<input name="name" autocomplete="name" maxlength="60" required></label>
+          <label>Телефон<input name="phone" type="tel" autocomplete="tel" placeholder="+7 900 000-00-00" maxlength="24" required></label>
+        </div>
+        <label>На какую дату нужен заказ?<input name="date" type="date" required></label>
+        <fieldset>
+          <legend>Как вам удобно получить заказ?</legend>
+          <label class="radio-option"><input type="radio" name="fulfillment" value="Самовывоз" checked><span><strong>Самовывоз</strong><small>Уфа, ул. Российская, 10</small></span></label>
+          <label class="radio-option"><input type="radio" name="fulfillment" value="Доставка"><span><strong>Доставка</strong><small>Стоимость уточнит Аделина</small></span></label>
+        </fieldset>
+        <label id="address-field" hidden>Адрес доставки<input name="address" autocomplete="street-address" maxlength="180" disabled></label>
+        <label>Пожелания к заказу<textarea name="note" rows="3" maxlength="300" placeholder="Повод, надпись, пожелания по декору"></textarea></label>
+        <div class="amount"><span>Предварительная сумма</span><strong id="checkout-total"></strong></div>
+        <p class="field-note checkout-error" id="checkout-error" role="alert" hidden>Не удалось подготовить заявку. Попробуйте ещё раз или <a class="text-link" href="https://t.me/adelinadelina">напишите Аделине в Telegram</a>.</p>
+        <button class="button primary full" type="submit">Подготовить заявку <span aria-hidden="true">→</span></button>
+        <p class="field-note">Заявка будет подготовлена для отправки Аделине в WhatsApp.</p>
+      </form>
+      <section class="drawer-body order-preview" id="order-preview" hidden>
+        <p>Проверьте заявку. WhatsApp откроет чат с Аделиной и подставит этот текст.</p>
+        <pre id="order-message"></pre>
+        <a class="button primary full" id="send-order" target="_blank" rel="noopener noreferrer">Открыть WhatsApp <span aria-hidden="true">↗</span></a>
+        <button class="button secondary full" id="copy-order" type="button">Скопировать заявку</button>
+        <p class="field-note" id="copy-status" role="status"></p>
+      </section>
+    </div>
+  </dialog>
+</body>
+</html>
