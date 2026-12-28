@@ -40,7 +40,7 @@
 }
 
 .loader-layer { position: absolute; inset: 0; }
-.storefront-loading .loader-layer { background: url("assets/hedgehog-piping.png") center / contain no-repeat; }
+.storefront-loading .loader-layer { background: url("../assets/hedgehog-piping.png") center / contain no-repeat; }
 .loader-cream, .loader-stream { display: none; }
 
 .loader-name { font: 600 clamp(1.7rem, 5vw, 2.25rem)/1.1 var(--serif); letter-spacing: -.055em; }

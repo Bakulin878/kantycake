@@ -1,0 +1,52 @@
+{
+  "version": "2.0.0",
+  "options": {
+    "cwd": "${workspaceFolder}"
+  },
+  "windows": {
+    "options": {
+      "shell": {
+        "executable": "cmd.exe",
+        "args": ["/d", "/c"]
+      }
+    }
+  },
+  "tasks": [
+    {
+      "label": "Сайт: разработка (BrowserSync)",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "dev"],
+      "isBackground": true,
+      "presentation": {
+        "panel": "dedicated"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Сайт: сборка",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "build"],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Сайт: ZIP-архив",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "zip"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Сайт: сборка для GitHub Pages",
+      "type": "shell",
+      "command": "npm",
+      "args": ["run", "pages"],
+      "problemMatcher": []
+    }
+  ]
+}

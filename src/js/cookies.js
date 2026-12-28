@@ -5,7 +5,7 @@
   const essential = "v2-essential";
   const accepted = "v2-accepted";
   const maxAge = 180 * 24 * 60 * 60;
-  const path = new URL(".", document.currentScript.src).pathname;
+  const path = new URL(".", location.href).pathname;
   const banner = document.getElementById("cookie-banner");
   const title = document.getElementById("cookie-title");
   const settings = document.getElementById("cookie-settings");

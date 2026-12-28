@@ -1,0 +1,22 @@
+{
+  "name": "kantycake",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "gulp",
+    "build": "gulp build --build",
+    "zip": "gulp zip --build",
+    "pages": "gulp pages --build"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "browser-sync": "3.0.4",
+    "gulp": "5.0.1",
+    "gulp-sass": "6.0.1",
+    "gulp-zip": "6.1.0",
+    "sass": "1.89.2"
+  }
+}
