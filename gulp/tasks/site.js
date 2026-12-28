@@ -32,18 +32,18 @@ export function assembleSite(directory, { production = false } = {}) {
       .pipe(gulp.dest(directory));
   }
 
-  async function versionStorefrontScripts() {
+  async function versionStorefrontAssets() {
     const indexPath = join(directory, 'index.html');
     const html = await readFile(indexPath, 'utf8');
-    const scriptSource = /(<script\b[^>]*\bsrc=")(js\/[\w-]+\.js)"/g;
-    const files = [...html.matchAll(scriptSource)].map(([, , path]) => readFile(join(directory, path)));
+    const assetSource = /((?:href|src)=")((?:css|js)\/[\w-]+\.(?:css|js))"/g;
+    const files = [...html.matchAll(assetSource)].map(([, , path]) => readFile(join(directory, path)));
 
-    // Load the HTML and its scripts as one release when a browser has cached an earlier build.
+    // Load the HTML, styles and scripts from the same release after an update.
     const hash = createHash('sha256').update(html);
-    for (const script of await Promise.all(files)) hash.update(script);
+    for (const file of await Promise.all(files)) hash.update(file);
     const version = hash.digest('hex').slice(0, 16);
-    await writeFile(indexPath, html.replace(scriptSource, `$1$2?v=${version}"`));
+    await writeFile(indexPath, html.replace(assetSource, `$1$2?v=${version}"`));
   }
 
-  return gulp.series(gulp.parallel(copyHtml, compileStyles, copyScripts, copyAssets), versionStorefrontScripts);
+  return gulp.series(gulp.parallel(copyHtml, compileStyles, copyScripts, copyAssets), versionStorefrontAssets);
 }
