@@ -1,0 +1,89 @@
+name: Build and deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: github-pages-${{ github.ref }}
+  queue: max
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      publish: ${{ steps.sync.outputs.publish }}
+    steps:
+      - name: Check out the triggering commit
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          token: ${{ github.token }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6.3.0
+        with:
+          node-version: '22.x'
+          cache: npm
+
+      - name: Build docs with Gulp
+        run: |
+          npm ci
+          npm run pages
+          test -s docs/index.html
+
+      - name: Commit changed docs to main
+        id: sync
+        shell: bash
+        run: |
+          remote_main() {
+            git ls-remote --exit-code origin refs/heads/main | cut -f 1
+          }
+
+          remote_head=$(remote_main)
+          if [[ "$remote_head" != "$GITHUB_SHA" ]]; then
+            echo 'main has advanced since this run was triggered. Skipping publication.'
+            exit 0
+          fi
+
+          push_failed=false
+          git add --all -- docs/
+          if ! git diff --cached --quiet -- docs/; then
+            git -c user.name='github-actions[bot]' \
+                -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+                commit -m 'Update generated GitHub Pages site' -- docs/
+            git push origin HEAD:refs/heads/main || push_failed=true
+          fi
+
+          remote_head=$(remote_main)
+          if [[ "$remote_head" == "$(git rev-parse HEAD)" ]]; then
+            echo 'publish=true' >> "$GITHUB_OUTPUT"
+          elif [[ "$push_failed" == true && "$remote_head" == "$GITHUB_SHA" ]]; then
+            exit 1
+          else
+            echo 'main advanced while this run was synchronizing docs. Skipping publication.'
+          fi
+
+      - name: Upload Pages artifact
+        if: steps.sync.outputs.publish == 'true'
+        uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4.0.0
+        with:
+          path: docs/
+
+  deploy:
+    needs: build
+    if: needs.build.outputs.publish == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

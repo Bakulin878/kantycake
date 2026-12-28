@@ -14,7 +14,7 @@
 
 Предпросмотр использует отдельную папку, поэтому команды сборки можно запускать, пока работает BrowserSync.
 
-GitHub Pages публикует папку `docs/` из ветки `main`. Перед отправкой изменений запускайте `npm run pages` и включайте обновлённую папку `docs/` в коммит вместе с исходниками. [Документация GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)
+При пуше в `main` GitHub Actions запускает `npm run pages`, записывает изменившиеся файлы `docs/` коммитом от `github-actions[bot]` и публикует эту сборку на GitHub Pages. Отправляйте правки из `src/` и подтягивайте коммит бота перед следующим пушем. [Документация GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
 Ассортимент, цены и варианты заказа находятся в массиве `catalog` в `src/js/app.js`. После заполнения формы сайт собирает заявку и открывает переписку с Аделиной в WhatsApp. Клиент проверяет текст и отправляет сообщение в чате.
 
