@@ -4,11 +4,13 @@
   const dsn = document.querySelector('meta[name="sentry-dsn"]')?.content.trim();
   if (!dsn || location.origin !== "https://bakulin878.github.io") return;
 
-  const appScript = new URL("app.js", document.currentScript.src).href;
+  const storefrontScripts = new Set(Array.from(
+    document.querySelectorAll("script[data-storefront-script]"), (script) => script.src
+  ));
   const messages = {
     checkout: "KantyCake checkout: failed to prepare the order",
     site: "KantyCake: unexpected JavaScript error",
-    "script-load": "KantyCake: app.js failed to load",
+    "script-load": "KantyCake: storefront script failed to load",
   };
   const errorTypes = new Set(["Error", "TypeError", "ReferenceError", "SyntaxError", "RangeError", "URIError", "AggregateError"]);
   let sdkReady;
@@ -20,8 +22,8 @@
     const component = Object.hasOwn(messages, event.tags?.component) ? event.tags.component : "site";
     const exception = event.exception?.values?.[0];
     const frames = (exception?.stacktrace?.frames || [])
-      .filter((frame) => frame.filename === appScript)
-      .map(({ lineno, colno }) => ({ filename: appScript, lineno, colno, in_app: true }));
+      .filter((frame) => storefrontScripts.has(frame.filename))
+      .map(({ filename, lineno, colno }) => ({ filename, lineno, colno, in_app: true }));
 
     // Keep only fixed labels and locations in our code. Exception text, request
     // URLs, browser breadcrumbs and form contents must never reach Sentry.
@@ -75,10 +77,12 @@
 
   window.KantyCakeMonitoring = { capture };
   window.addEventListener("error", (event) => {
-    if (event.filename === appScript) capture(event.error, "site");
-    if (event.target?.src === appScript) capture(null, "script-load");
+    if (storefrontScripts.has(event.filename)) capture(event.error, "site");
+    if (storefrontScripts.has(event.target?.src)) capture(null, "script-load");
   }, true);
   window.addEventListener("unhandledrejection", (event) => {
-    if (event.reason instanceof Error && event.reason.stack?.includes(appScript)) capture(event.reason, "site");
+    if (event.reason instanceof Error && [...storefrontScripts].some((url) => event.reason.stack?.includes(url))) {
+      capture(event.reason, "site");
+    }
   });
 })();
