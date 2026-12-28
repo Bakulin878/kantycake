@@ -184,7 +184,7 @@ function showCartView(view) {
   checkout.hidden = view !== "checkout";
   $("order-preview").hidden = view !== "preview";
   if (!cartDialog.open) cartDialog.showModal();
-  if (view === "checkout") checkout.elements.name.focus();
+  if (view === "checkout") $("cart-title").focus();
   if (view === "preview") $("send-order").focus();
   if (view === "cart") cartDialog.querySelector(".drawer-close").focus();
 }
