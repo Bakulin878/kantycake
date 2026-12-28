@@ -14,6 +14,7 @@ const productQuantity = $("product-quantity-input");
 const productFilling = $("product-filling");
 const cartDialog = $("cart-dialog");
 const checkout = $("checkout-form");
+const pickupAddress = $("pickup-address")?.textContent.trim() || "Уфа, Комсомольская улица, 106/1";
 const cartItems = $("cart-items");
 const cartTrigger = document.querySelector("[data-open-cart]");
 
@@ -214,7 +215,7 @@ function orderText(fields) {
     `Предварительная сумма: ${money(cartTotal())}`,
     `Дата: ${date}`,
     `Получение: ${fields.get("fulfillment")}`,
-    fields.has("address") ? `Адрес доставки: ${fields.get("address").trim()}` : "Самовывоз: Уфа, ул. Российская, 10",
+    fields.has("address") ? `Адрес доставки: ${fields.get("address").trim()}` : `Самовывоз: ${pickupAddress}`,
     `Имя: ${fields.get("name").trim()}`,
     `Телефон: ${fields.get("phone").trim()}`,
     ...(fields.get("note").trim() ? [`Пожелания: ${fields.get("note").trim()}`] : []),
@@ -312,7 +313,9 @@ checkout.addEventListener("submit", (event) => {
     }
     if (!checkout.reportValidity()) return;
     const message = orderText(new FormData(checkout));
-    $("send-order").href = `https://wa.me/79276388900?text=${encodeURIComponent(message)}`;
+    const whatsappUrl = new URL($("contact-whatsapp")?.href ?? "https://wa.me/79276388900");
+    whatsappUrl.search = `text=${encodeURIComponent(message)}`;
+    $("send-order").href = whatsappUrl.href;
     $("order-message").textContent = message;
     $("copy-status").textContent = "";
     showCartView("preview");
@@ -345,4 +348,6 @@ for (const dialog of [productDialog, cartDialog]) {
 
 renderCatalog();
 renderCart();
+const checkoutPickupAddress = checkout.querySelector('input[value="Самовывоз"] + span small');
+if (checkoutPickupAddress) checkoutPickupAddress.textContent = pickupAddress;
 updateFulfillment();

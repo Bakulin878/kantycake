@@ -7,15 +7,15 @@
   <meta name="theme-color" content="#f8f4ed">
   <meta name="sentry-dsn" content="https://4b7e0a236dc7a78e688730021e33e36d@o4507785983623168.ingest.de.sentry.io/4512673351139408">
   <title>KantyCake — торты и десерты на заказ в Уфе</title>
-  <link rel="stylesheet" href="css/styles.css?v=b9e129c23382a446">
-  <link rel="stylesheet" href="css/mascot-motion.css?v=b9e129c23382a446">
-  <link rel="stylesheet" href="css/loader.css?v=b9e129c23382a446">
-  <link rel="stylesheet" href="css/cookies.css?v=b9e129c23382a446">
+  <link rel="stylesheet" href="css/styles.css?v=ca30c48b17dacd19">
+  <link rel="stylesheet" href="css/mascot-motion.css?v=ca30c48b17dacd19">
+  <link rel="stylesheet" href="css/loader.css?v=ca30c48b17dacd19">
+  <link rel="stylesheet" href="css/cookies.css?v=ca30c48b17dacd19">
   <link rel="icon" type="image/png" href="assets/hedgehog.png?v=2">
-  <script defer src="js/cookies.js?v=b9e129c23382a446"></script>
-  <script defer src="js/monitoring.js?v=b9e129c23382a446"></script>
-  <script defer src="js/catalog.js?v=b9e129c23382a446" data-storefront-script></script>
-  <script defer src="js/app.js?v=b9e129c23382a446" data-storefront-script></script>
+  <script defer src="js/cookies.js?v=ca30c48b17dacd19"></script>
+  <script defer src="js/monitoring.js?v=ca30c48b17dacd19"></script>
+  <script defer src="js/catalog.js?v=ca30c48b17dacd19" data-storefront-script></script>
+  <script defer src="js/app.js?v=ca30c48b17dacd19" data-storefront-script></script>
 </head>
 <body>
   <div class="storefront-loader" id="storefront-loader" role="status" hidden>
@@ -110,6 +110,7 @@
         <a href="#catalog">Каталог</a>
         <a href="#about">Об Аделине</a>
         <a href="#details">Доставка и оплата</a>
+        <a href="#contacts">Контакты</a>
       </nav>
       <button class="cart-trigger" type="button" data-open-cart aria-label="Корзина, 0 позиций">
         <span class="bag-icon" aria-hidden="true"></span><span class="cart-label">Корзина</span><span class="cart-count" id="cart-count">0</span>
@@ -136,7 +137,7 @@
         <p class="hero-description">Бенто с вашей надписью, свадебные торты и десерты от Аделины. Выберите вкус и расскажите, к какому дню готовим.</p>
         <div class="hero-actions">
           <a class="button primary" href="#catalog">Смотреть каталог <span aria-hidden="true">↘</span></a>
-          <a class="text-link" href="https://t.me/adelinadelina">Написать Аделине <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href="#contacts">Связаться с Аделиной <span aria-hidden="true">↘</span></a>
         </div>
       </div>
       <figure class="hero-figure">
@@ -173,7 +174,7 @@
         <div class="catalog-more">
           <button class="button secondary" id="more-products" type="button" aria-controls="products" hidden>Показать ещё</button>
         </div>
-        <noscript><p>Чтобы выбрать десерт и собрать заявку, включите JavaScript. Можно также <a href="https://t.me/adelinadelina">написать Аделине в Telegram</a>.</p></noscript>
+        <noscript><p>Чтобы выбрать десерт и собрать заявку, включите JavaScript. Можно также <a class="text-link" href="#contacts">связаться с Аделиной</a>.</p></noscript>
       </div>
     </section>
 
@@ -184,7 +185,7 @@
         <p>Готовлю торты и десерты на заказ в Уфе. Помогу выбрать начинку, рассчитать вес торта на гостей и придумать оформление под ваш повод.</p>
         <p>Если есть фото торта, который вам нравится, пришлите его в переписке. Обсудим, какие детали можно взять за основу.</p>
         <p>Ёжик — моё любимое животное и талисман KantyCake.</p>
-        <a class="text-link" href="https://t.me/adelinadelina">Обсудить оформление <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href="#works">Посмотреть мои работы <span aria-hidden="true">↘</span></a>
       </div>
     </section>
 
@@ -193,8 +194,35 @@
         <h2 id="details-title">Доставка и оплата</h2>
         <div class="details-list">
           <details open><summary>Как оформить заказ?</summary><p>Выберите десерт в каталоге, укажите дату и отправьте заявку. Аделина уточнит, свободна ли дата, и согласует оформление и итоговую стоимость.</p></details>
-          <details><summary>Где забрать десерт?</summary><p>Самовывоз в Уфе, ул. Российская, 10. Если удобнее курьер, укажите доставку в заявке. Её стоимость рассчитывается отдельно.</p></details>
+          <details><summary>Где забрать десерт?</summary><p><a class="text-link" href="#pickup">Посмотреть адрес самовывоза</a>. Если удобнее курьер, укажите доставку в заявке. Её стоимость рассчитывается отдельно.</p></details>
           <details><summary>Когда вносить предоплату?</summary><p>После согласования заказа Аделина сообщит условия предоплаты. Работа начинается после её получения.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <section class="contacts-section shell" id="contacts" aria-labelledby="contacts-title">
+      <h2 id="contacts-title">Контакты</h2>
+      <div class="contacts-grid">
+        <div class="contact-panel">
+          <h3>Связаться с Аделиной</h3>
+          <a class="contact-phone" href="tel:+79276388900">+7 (927) 638-89-00</a>
+          <div class="contact-links">
+            <a class="button primary" id="contact-whatsapp" href="https://wa.me/79276388900" target="_blank" rel="noopener noreferrer">WhatsApp <span aria-hidden="true">↗</span></a>
+            <a class="button secondary" href="https://t.me/adelinadelina" target="_blank" rel="noopener noreferrer">Telegram <span aria-hidden="true">↗</span></a>
+            <a class="button secondary" href="https://web.max.ru/" target="_blank" rel="noopener noreferrer" aria-describedby="max-contact-note">MAX <span aria-hidden="true">↗</span></a>
+          </div>
+          <p class="muted" id="max-contact-note">В MAX найдите Аделину по номеру телефона.</p>
+        </div>
+        <div class="contact-panel">
+          <h3 id="works">Работы Аделины</h3>
+          <div class="contact-links">
+            <a class="button secondary" href="https://vk.ru/kantycake" target="_blank" rel="noopener noreferrer">ВКонтакте <span aria-hidden="true">↗</span></a>
+            <a class="button secondary" href="https://www.instagram.com/kantycake/reposts" target="_blank" rel="noopener noreferrer">Instagram <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="pickup-contact" id="pickup">
+            <h3>Самовывоз</h3>
+            <address id="pickup-address">Уфа, Комсомольская улица, 106/1</address>
+          </div>
         </div>
       </div>
     </section>
@@ -205,8 +233,7 @@
       <a class="wordmark" href="#top"><img class="brand-mark" src="assets/hedgehog.png?v=2" width="42" height="42" alt=""> KantyCake</a>
       <p>Торты и десерты на заказ · Уфа</p>
       <div class="footer-links">
-        <a href="https://t.me/adelinadelina">Telegram</a>
-        <a href="https://wa.me/79276388900">WhatsApp</a>
+        <a href="#contacts">Контакты</a>
         <a href="cookie-policy.html">Политика cookie</a>
         <button class="cookie-settings" id="cookie-settings" type="button" aria-controls="cookie-banner" aria-expanded="false" hidden>Настройки cookie</button>
       </div>
@@ -261,7 +288,7 @@
         <label>На какую дату нужен заказ?<input name="date" type="date" required></label>
         <fieldset>
           <legend>Как вам удобно получить заказ?</legend>
-          <label class="radio-option"><input type="radio" name="fulfillment" value="Самовывоз" checked><span><strong>Самовывоз</strong><small>Уфа, ул. Российская, 10</small></span></label>
+          <label class="radio-option"><input type="radio" name="fulfillment" value="Самовывоз" checked><span><strong>Самовывоз</strong><small></small></span></label>
           <label class="radio-option"><input type="radio" name="fulfillment" value="Доставка"><span><strong>Доставка</strong><small>Стоимость уточнит Аделина</small></span></label>
         </fieldset>
         <label id="address-field" hidden>Адрес доставки<input name="address" autocomplete="street-address" maxlength="180" disabled></label>
