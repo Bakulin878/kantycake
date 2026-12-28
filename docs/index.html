@@ -14,6 +14,7 @@
   <link rel="icon" type="image/png" href="assets/hedgehog.png?v=2">
   <script defer src="js/cookies.js"></script>
   <script defer src="js/monitoring.js"></script>
+  <script defer src="js/catalog.js"></script>
   <script defer src="js/app.js"></script>
 </head>
 <body>
@@ -155,15 +156,23 @@
       <div class="shell">
         <div class="section-heading">
           <h2 id="catalog-title">Десерты и цены</h2>
-          <p>Выберите основу, начинку и количество. Оформление можно обсудить с Аделиной.</p>
+          <p>Выберите десерт и количество. Начинку и оформление можно обсудить с Аделиной.</p>
         </div>
-        <div class="filters" id="catalog-filters" aria-label="Категории каталога">
-          <button type="button" data-category="all" aria-pressed="true">Все десерты</button>
-          <button type="button" data-category="cakes" aria-pressed="false">Торты</button>
+        <div class="filters" id="catalog-filters" role="group" aria-label="Категории каталога">
+          <button type="button" data-category="all" aria-pressed="true">Все</button>
           <button type="button" data-category="bento" aria-pressed="false">Бенто</button>
+          <button type="button" data-category="cakes" aria-pressed="false">Торты</button>
           <button type="button" data-category="sets" aria-pressed="false">Наборы</button>
+          <button type="button" data-category="cupcakes" aria-pressed="false">Капкейки</button>
+          <button type="button" data-category="berries" aria-pressed="false">Клубника</button>
+          <button type="button" data-category="desserts" aria-pressed="false">Десерты</button>
+          <button type="button" data-category="seasonal" aria-pressed="false">Сезонное</button>
         </div>
         <div class="product-grid" id="products"></div>
+        <p class="muted" id="empty-catalog" role="status" hidden>В этой категории пока нет десертов.</p>
+        <div class="catalog-more">
+          <button class="button secondary" id="more-products" type="button" aria-controls="products" hidden>Показать ещё</button>
+        </div>
         <noscript><p>Чтобы выбрать десерт и собрать заявку, включите JavaScript. Можно также <a href="https://t.me/adelinadelina">написать Аделине в Telegram</a>.</p></noscript>
       </div>
     </section>
@@ -207,18 +216,17 @@
   <dialog class="product-dialog" id="product-dialog" aria-labelledby="product-title">
     <form id="product-form" class="product-form">
       <button class="icon-button dialog-close" type="button" data-close aria-label="Закрыть карточку">×</button>
-      <img id="product-image" src="assets/cake.jpg" alt="">
+      <img id="product-image" alt="" width="600" height="600">
       <div class="product-options">
         <h2 id="product-title"></h2>
-        <p id="product-description" class="muted"></p>
-        <label id="base-field" hidden>Основа<select id="product-base"></select></label>
-        <label>Начинка<select id="product-filling" required></select></label>
-        <label id="custom-field" hidden>Желаемая начинка<input id="custom-filling" type="text" maxlength="80" placeholder="Например, клубника со сливками"></label>
-        <label id="quantity-select-field" hidden>Количество<select id="product-quantity-select"></select></label>
-        <label id="quantity-input-field" hidden><span id="quantity-input-label">Количество</span><input id="product-quantity-input" type="number" inputmode="decimal"></label>
+        <p id="product-description" class="muted" hidden></p>
+        <p id="product-filling-detail" class="muted" hidden></p>
+        <label id="filling-field" hidden>Начинка<select id="product-filling" required disabled></select></label>
+        <label><span id="quantity-input-label">Количество</span><input id="product-quantity-input" type="number" inputmode="numeric" required></label>
         <p class="field-note" id="product-note"></p>
-        <div class="amount"><span id="product-price-label">Стоимость</span><output id="product-total" aria-live="polite"></output></div>
+        <div class="amount"><span>Стоимость</span><output id="product-total" aria-live="polite"></output></div>
         <button class="button primary full" type="submit">Добавить в корзину <span aria-hidden="true">+</span></button>
+        <a class="text-link product-source" id="product-source" target="_blank" rel="noopener noreferrer">Карточка на Flowwow <span aria-hidden="true">↗</span></a>
       </div>
     </form>
   </dialog>
@@ -231,6 +239,7 @@
         <button class="icon-button drawer-close" type="button" data-close aria-label="Закрыть корзину">×</button>
       </header>
       <div class="drawer-body" id="cart-view">
+        <p class="field-note cart-notice" id="cart-notice" hidden>Некоторые позиции из сохранённой корзины больше недоступны.</p>
         <div id="cart-items"></div>
         <div class="empty-state" id="empty-cart" hidden>
           <span class="bag-icon" aria-hidden="true"></span><h3>Корзина пока пуста</h3>
