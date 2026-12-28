@@ -141,9 +141,21 @@ h2 { font-size: clamp(2.15rem, 3.75vw, 3.5rem); letter-spacing: -.045em; }
 .details-list details:first-child { padding-top: 0; }
 .details-list summary { cursor: pointer; font-weight: 600; }
 .details-list p { max-width: 570px; padding: 8px 0 2px; color: var(--muted); font-size: .93rem; }
+.details-list .text-link { font-size: inherit; text-decoration: underline; }
+
+.contacts-section { padding-block: clamp(36px, 6vw, 72px); }
+.contacts-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin-top: 21px; }
+.contact-panel { display: grid; align-content: start; gap: 14px; padding: clamp(18px, 3vw, 28px); border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.contact-panel h3 { font-size: clamp(1.35rem, 2.4vw, 1.8rem); }
+.contact-phone { width: fit-content; color: var(--plum-dark); font-size: clamp(1.15rem, 2.3vw, 1.5rem); font-weight: 600; }
+.contact-phone:hover { text-decoration: underline; text-underline-offset: 4px; }
+.contact-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.pickup-contact { display: grid; gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); }
+.pickup-contact address { font-style: normal; }
+
 .footer-inner { min-height: 98px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px 24px; padding-block: 20px; }
 .footer-inner p, .footer-links { color: var(--muted); font-size: .85rem; }
-.footer-links { display: flex; gap: 16px; }
+.footer-links { display: flex; flex-wrap: wrap; gap: 10px 16px; }
 
 dialog { padding: 0; color: var(--ink); border: 0; background: var(--surface); }
 dialog::backdrop { background: #2e2131a8; }
@@ -253,6 +265,7 @@ input[type="radio"] { accent-color: var(--plum-dark); }
   .about > img { max-height: 320px; border-top-left-radius: 58px; }
   .details-section { padding: 34px 0; }
   .details { grid-template-columns: 1fr; gap: 17px; }
+  .contacts-grid { grid-template-columns: 1fr; gap: 12px; }
   .footer-inner p { order: 3; width: 100%; }
   .product-form { grid-template-columns: 1fr; }
   .product-form > img { height: 205px; min-height: 0; }
