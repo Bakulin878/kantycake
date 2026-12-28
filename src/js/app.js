@@ -1,75 +1,28 @@
 "use strict";
 
-const discuss = "Подберём с Аделиной";
-const custom = "Своя начинка";
-const cakeFillings = ["Красный бархат", "Красный бархат с клубникой", "Сникерс"];
-const cakeWeight = { unit: "кг", min: 1.5, max: 30, step: 0.5 };
-const boxedQuantity = { unit: "шт.", choices: [4, 6, 9, 12] };
-
-const catalog = [
-  {
-    id: "cake", name: "Торты", category: "cakes", price: 2400, variablePrice: true,
-    summary: "От 1,5 кг · оформление по вашему эскизу",
-    description: "Торт к празднику с индивидуальным оформлением. Напишите о декоре в заявке.",
-    quantity: cakeWeight, fillings: cakeFillings,
-  },
-  {
-    id: "kids", name: "Детские торты", category: "cakes", price: 2400, variablePrice: true,
-    summary: "От 1,5 кг · декор по теме праздника",
-    description: "Торт для детского праздника. Подберём оформление под любимого героя или тему.",
-    quantity: cakeWeight, fillings: cakeFillings,
-  },
-  {
-    id: "wedding", name: "Свадебные торты", category: "cakes", price: 2400, variablePrice: true,
-    summary: "От 1,5 кг · одноярусные и многоярусные",
-    description: "Ориентир по весу — около 150 г на гостя. Для разных ярусов можно обсудить разные начинки.",
-    quantity: cakeWeight, fillings: cakeFillings,
-    bases: [{ label: "Одноярусный", price: 2400 }, { label: "Многоярусный", price: 2600 }],
-    baseLabel: "Ярусы",
-  },
-  {
-    id: "bento", name: "Бенто-торты", category: "bento", price: 1700, variablePrice: true,
-    summary: "Мини-торты · надпись или рисунок на заказ",
-    description: "Небольшой торт на 1–3 человек. Напишите желаемый текст или опишите рисунок в заявке.",
-    quantity: { unit: "шт.", min: 1, max: 30, step: 1 }, fillings: ["Красный бархат"],
-  },
-  {
-    id: "cupcakes", name: "Капкейки", category: "sets", price: 300,
-    summary: "Наборы по 4, 6, 9 или 12 штук",
-    description: "Капкейки с кремом. Посыпки из наличия входят в стоимость.",
-    quantity: boxedQuantity, fillings: [],
-  },
-  {
-    id: "trifles", name: "Трайфлы", category: "sets", price: 400,
-    summary: "Десерты в стаканчиках · от 4 штук",
-    description: "Бисквит, крем и начинка слоями. Посыпки из наличия входят в стоимость.",
-    quantity: boxedQuantity, fillings: ["Карамельно-банановая"],
-    bases: [{ label: "Красный бархат", price: 400 }, { label: discuss, price: 400 }],
-    baseLabel: "Основа",
-  },
-  {
-    id: "mochi", name: "Моти", category: "sets", price: 300,
-    summary: "Рисовые десерты · наборы по 4, 6 или 9 штук",
-    description: "Набор моти с нежной начинкой. Доступные вкусы можно уточнить в заявке.",
-    quantity: { unit: "шт.", choices: [4, 6, 9] }, fillings: [],
-  },
-];
-
 const $ = (id) => document.getElementById(id);
 const rubles = new Intl.NumberFormat("ru-RU");
 const money = (amount) => `${rubles.format(amount)} ₽`;
 const quantityText = (product, quantity) => `${rubles.format(quantity)} ${product.quantity.unit}`;
-const imagePath = (product) => `assets/${product.id}.jpg`;
 const storageKey = "kantycake-cart-v1";
+const productsPerPage = 12;
+const productsById = new Map(catalog.map((product) => [product.id, product]));
+const products = $("products");
+const moreProducts = $("more-products");
 const productDialog = $("product-dialog");
+const productQuantity = $("product-quantity-input");
+const productFilling = $("product-filling");
 const cartDialog = $("cart-dialog");
 const checkout = $("checkout-form");
 const cartItems = $("cart-items");
 const cartTrigger = document.querySelector("[data-open-cart]");
 
 let activeProduct;
+let activeCategory = "all";
+let shownProducts = 0;
 let cartView = "cart";
-let cart = loadCart();
+let cartWasUpdated = false;
+const cart = loadCart();
 
 function escapeHtml(text) {
   const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
@@ -77,154 +30,136 @@ function escapeHtml(text) {
 }
 
 function validQuantity(product, quantity) {
-  if (product.quantity.choices) return product.quantity.choices.includes(quantity);
   const { min, max, step } = product.quantity;
-  return quantity >= min && quantity <= max && Number.isInteger((quantity - min) / step);
+  return Number.isFinite(quantity) && quantity >= min && quantity <= max
+    && Number.isInteger((quantity - min) / step);
 }
 
 function loadCart() {
   try {
     const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
     if (!Array.isArray(saved)) return [];
-    return saved.filter((item) => {
-      const product = catalog.find(({ id }) => id === item?.id);
+    const availableItems = saved.filter((item) => {
+      const product = productsById.get(item?.id);
       return product && validQuantity(product, item.quantity)
-        && (product.bases ? product.bases.some(({ label }) => label === item.base) : item.base === "")
-        && [discuss, custom, ...product.fillings].includes(item.filling)
-        && typeof item.customFilling === "string" && item.customFilling.length <= 80;
+        && (product.fillings?.length ? product.fillings.includes(item.filling) : item.filling === "");
     });
+    cartWasUpdated = availableItems.length < saved.length;
+    return availableItems;
   } catch {
     return [];
   }
 }
 
-function unitPrice(product, base) {
-  return product.bases?.find(({ label }) => label === base)?.price ?? product.price;
-}
-
 function lineTotal(item) {
-  const product = catalog.find(({ id }) => id === item.id);
-  return unitPrice(product, item.base) * item.quantity;
+  return productsById.get(item.id).price * item.quantity;
 }
 
 function cartTotal() {
   return cart.reduce((total, item) => total + lineTotal(item), 0);
 }
 
-function renderCatalog(category) {
-  const visibleProducts = category === "all" ? catalog : catalog.filter((product) => product.category === category);
-  $("products").innerHTML = visibleProducts.map((product) => {
-    const unit = product.quantity.unit === "кг" || product.quantity.choices ? `/${product.quantity.unit}` : "";
-    const price = `${product.variablePrice ? "от " : ""}${money(product.price)}${unit}`;
+function renderCatalog() {
+  const matchingProducts = activeCategory === "all" ? catalog : catalog.filter((product) => (
+    activeCategory === "seasonal" ? product.seasonal : product.category === activeCategory
+  ));
+  const nextProducts = matchingProducts.slice(shownProducts, shownProducts + productsPerPage);
+  products.insertAdjacentHTML("beforeend", nextProducts.map((product, index) => {
+    const id = escapeHtml(product.id);
+    const name = escapeHtml(product.name);
+    const image = escapeHtml(product.image);
+    const unit = product.quantity.min > 1 ? ` / ${escapeHtml(product.quantity.unit)}` : "";
+    const price = `${money(product.price)}${unit}`;
     return `
       <article class="product-card">
-        <button class="product-photo" type="button" data-product="${product.id}" aria-label="Открыть карточку: ${product.name}">
-          <img src="${imagePath(product)}" alt="${product.name} KantyCake" ${catalog.indexOf(product) > 3 ? 'loading="lazy"' : ""} width="600" height="600">
+        <button class="product-photo" type="button" data-product="${id}" aria-label="Открыть карточку: ${name}">
+          <img src="${image}" alt="${name} KantyCake" ${shownProducts + index > 3 ? 'loading="lazy"' : ""} width="600" height="600">
         </button>
         <div class="product-content">
-          <h3>${product.name}</h3>
-          <p>${product.summary}</p>
+          <h3>${name}</h3>
+          ${product.summary ? `<p>${escapeHtml(product.summary)}</p>` : ""}
           <div class="product-bottom">
             <strong>${price}</strong>
-            <button type="button" class="button secondary" data-product="${product.id}" aria-label="Выбрать: ${product.name}">Выбрать <span aria-hidden="true">↗</span></button>
+            <button type="button" class="button secondary" data-product="${id}" aria-label="Выбрать: ${name}">Выбрать <span aria-hidden="true">↗</span></button>
           </div>
         </div>
       </article>`;
-  }).join("");
-}
-
-function setOptions(select, values) {
-  select.replaceChildren(...values.map(({ value, label }) => new Option(label, value)));
+  }).join(""));
+  shownProducts += nextProducts.length;
+  moreProducts.hidden = shownProducts >= matchingProducts.length;
+  $("empty-catalog").hidden = matchingProducts.length > 0;
 }
 
 function openProduct(product) {
   activeProduct = product;
   $("product-title").textContent = product.name;
-  $("product-image").src = imagePath(product);
+  $("product-image").src = product.image;
   $("product-image").alt = `${product.name} KantyCake`;
-  $("product-description").textContent = product.description;
-  const baseField = $("base-field");
-  baseField.hidden = !product.bases;
-  baseField.firstChild.textContent = product.baseLabel || "Основа";
-  setOptions($("product-base"), (product.bases || []).map(({ label }) => ({ value: label, label })));
-  setOptions($("product-filling"), [discuss, ...product.fillings, custom].map((label) => ({ value: label, label })));
-  $("custom-filling").value = "";
+  const description = product.description || product.summary || "";
+  $("product-description").textContent = description;
+  $("product-description").hidden = !description;
+  $("product-filling-detail").textContent = fillingText(product.fixedFilling);
+  $("product-filling-detail").hidden = !product.fixedFilling;
 
-  const { choices, min, max, step, unit } = product.quantity;
-  const quantitySelect = $("product-quantity-select");
-  const quantityInput = $("product-quantity-input");
-  $("quantity-select-field").hidden = !choices;
-  quantitySelect.disabled = !choices;
-  setOptions(quantitySelect, (choices || []).map((value) => ({ value, label: quantityText(product, value) })));
-  $("quantity-input-field").hidden = Boolean(choices);
-  quantityInput.disabled = Boolean(choices);
-  quantityInput.required = !choices;
-  if (!choices) {
-    $("quantity-input-label").textContent = unit === "кг" ? "Вес торта, кг" : "Количество, шт.";
-    quantityInput.min = min;
-    quantityInput.max = max;
-    quantityInput.step = step;
-    quantityInput.value = min;
-  }
-  $("product-price-label").textContent = product.variablePrice ? "Предварительная сумма" : "Стоимость без доп. декора";
+  const fillings = product.fillings ?? [];
+  $("filling-field").hidden = !fillings.length;
+  productFilling.disabled = !fillings.length;
+  productFilling.replaceChildren(new Option("Выберите начинку", ""), ...fillings.map((label) => new Option(label, label)));
+
+  const { min, max, step, unit } = product.quantity;
+  $("quantity-input-label").textContent = unit === "наб." ? "Количество наборов" : "Количество, шт.";
+  productQuantity.min = min;
+  productQuantity.max = max;
+  productQuantity.step = step;
+  productQuantity.value = min;
+  const minimum = min > 1 ? `От ${quantityText(product, min)} по ${money(product.price)} за штуку. ` : "";
+  $("product-note").textContent = `${minimum}Аделина подтвердит доступность и итоговую стоимость.`;
+  $("product-source").href = product.sourceUrl;
   updateProduct();
   productDialog.showModal();
 }
 
-function selectedQuantity() {
-  return activeProduct.quantity.choices ? Number($("product-quantity-select").value) : $("product-quantity-input").valueAsNumber;
-}
-
 function updateProduct() {
-  const hasCustomFilling = $("product-filling").value === custom;
-  const customInput = $("custom-filling");
-  $("custom-field").hidden = !hasCustomFilling;
-  customInput.disabled = !hasCustomFilling;
-  customInput.required = hasCustomFilling;
-  const quantity = selectedQuantity();
-  const price = unitPrice(activeProduct, $("product-base").value);
-  const unit = activeProduct.quantity.unit === "кг" ? "кг" : "штуку";
-  const prefix = activeProduct.variablePrice ? "от " : "";
-  $("product-note").textContent = `Базовая цена ${prefix}${money(price)} за ${unit}. Дополнительный декор оплачивается отдельно.`;
-  const total = validQuantity(activeProduct, quantity) ? `${prefix}${money(price * quantity)}` : "—";
-  $("product-total").textContent = total;
+  const quantity = productQuantity.valueAsNumber;
+  $("product-total").textContent = validQuantity(activeProduct, quantity) ? money(activeProduct.price * quantity) : "—";
 }
 
-function cartDetails(item) {
-  const filling = item.filling === custom ? item.customFilling : item.filling;
-  return [item.base, `Начинка: ${filling}`].filter(Boolean).join(" · ");
+function fillingText(filling) {
+  return filling ? `Начинка: ${filling}` : "";
 }
 
 function adjustedQuantity(product, quantity, direction) {
-  const { choices, step } = product.quantity;
-  return choices ? choices[choices.indexOf(quantity) + direction] : quantity + step * direction;
+  return quantity + product.quantity.step * direction;
 }
 
 function renderCart() {
   cartItems.innerHTML = cart.map((item, index) => {
-    const product = catalog.find(({ id }) => id === item.id);
+    const product = productsById.get(item.id);
+    const name = escapeHtml(product.name);
+    const filling = fillingText(item.filling || product.fixedFilling);
     const canDecrease = validQuantity(product, adjustedQuantity(product, item.quantity, -1));
     const canIncrease = validQuantity(product, adjustedQuantity(product, item.quantity, 1));
     return `
       <article class="cart-item">
-        <img src="${imagePath(product)}" alt="" width="70" height="70">
+        <img src="${escapeHtml(product.image)}" alt="" width="70" height="70">
         <div>
-          <h3>${product.name}</h3>
-          <p>${escapeHtml(cartDetails(item))}</p>
+          <h3>${name}</h3>
+          ${filling ? `<p>${escapeHtml(filling)}</p>` : ""}
           <div class="quantity-controls">
-            <button type="button" data-cart-action="decrease" data-index="${index}" aria-label="Уменьшить количество: ${product.name}" ${canDecrease ? "" : "disabled"}>−</button>
-            <span>${quantityText(product, item.quantity)}</span>
-            <button type="button" data-cart-action="increase" data-index="${index}" aria-label="Увеличить количество: ${product.name}" ${canIncrease ? "" : "disabled"}>+</button>
+            <button type="button" data-cart-action="decrease" data-index="${index}" aria-label="Уменьшить количество: ${name}" ${canDecrease ? "" : "disabled"}>−</button>
+            <span>${escapeHtml(quantityText(product, item.quantity))}</span>
+            <button type="button" data-cart-action="increase" data-index="${index}" aria-label="Увеличить количество: ${name}" ${canIncrease ? "" : "disabled"}>+</button>
           </div>
         </div>
         <div class="cart-item-price">
           <strong>${money(lineTotal(item))}</strong>
-          <button type="button" data-cart-action="remove" data-index="${index}" aria-label="Убрать из корзины: ${product.name}">Убрать</button>
+          <button type="button" data-cart-action="remove" data-index="${index}" aria-label="Убрать из корзины: ${name}">Убрать</button>
         </div>
       </article>`;
   }).join("");
   $("cart-count").textContent = cart.length;
   cartTrigger.setAttribute("aria-label", `Корзина, позиций: ${cart.length}`);
+  $("cart-notice").hidden = !cartWasUpdated;
   $("empty-cart").hidden = cart.length > 0;
   $("cart-footer").hidden = cartView !== "cart" || !cart.length;
   $("cart-total").textContent = money(cartTotal());
@@ -270,8 +205,9 @@ function todayInUfa() {
 function orderText(fields) {
   const date = fields.get("date").split("-").reverse().join(".");
   const orderLines = cart.map((item) => {
-    const product = catalog.find(({ id }) => id === item.id);
-    return `• ${product.name}, ${quantityText(product, item.quantity)} — ${money(lineTotal(item))}\n  ${cartDetails(item)}`;
+    const product = productsById.get(item.id);
+    const details = [fillingText(item.filling || product.fixedFilling), product.sourceUrl].filter(Boolean).join(" · ");
+    return `• ${product.name}, ${quantityText(product, item.quantity)} — ${money(lineTotal(item))}\n  ${details}`;
   });
   return [
     "Здравствуйте, Аделина! Хочу оставить заявку KantyCake.", "", ...orderLines, "",
@@ -287,38 +223,38 @@ function orderText(fields) {
 
 $("catalog-filters").addEventListener("click", (event) => {
   const active = event.target.closest("[data-category]");
-  if (!active) return;
+  if (!active || active.dataset.category === activeCategory) return;
   for (const button of $("catalog-filters").querySelectorAll("button")) {
     button.setAttribute("aria-pressed", button === active);
   }
-  renderCatalog(active.dataset.category);
+  activeCategory = active.dataset.category;
+  shownProducts = 0;
+  products.replaceChildren();
+  renderCatalog();
 });
 
-$("products").addEventListener("click", (event) => {
+moreProducts.addEventListener("click", () => {
+  const firstNewProduct = shownProducts;
+  renderCatalog();
+  products.children[firstNewProduct]?.querySelector(".product-photo").focus();
+});
+
+products.addEventListener("click", (event) => {
   const button = event.target.closest("[data-product]");
-  if (button) openProduct(catalog.find(({ id }) => id === button.dataset.product));
+  if (button) openProduct(productsById.get(button.dataset.product));
 });
 
-$("product-form").addEventListener("input", updateProduct);
+productQuantity.addEventListener("input", updateProduct);
 $("product-form").addEventListener("submit", (event) => {
   event.preventDefault();
-  const quantity = selectedQuantity();
+  const quantity = productQuantity.valueAsNumber;
   if (!validQuantity(activeProduct, quantity)) return;
-  const customInput = $("custom-filling");
-  if (!customInput.disabled && !customInput.value.trim()) {
-    customInput.value = "";
-    customInput.reportValidity();
-    return;
-  }
   const item = {
     id: activeProduct.id,
-    base: $("product-base").value,
-    filling: $("product-filling").value,
-    customFilling: customInput.disabled ? "" : customInput.value.trim(),
+    filling: productFilling.value,
     quantity,
   };
-  const matching = cart.find((entry) => entry.id === item.id && entry.base === item.base
-    && entry.filling === item.filling && entry.customFilling === item.customFilling
+  const matching = cart.find((entry) => entry.id === item.id && entry.filling === item.filling
     && validQuantity(activeProduct, entry.quantity + item.quantity));
   if (matching) matching.quantity += item.quantity;
   else cart.push(item);
@@ -344,7 +280,7 @@ cartItems.addEventListener("click", (event) => {
   if (cartAction === "remove") {
     cart.splice(Number(index), 1);
   } else {
-    const product = catalog.find(({ id }) => id === item.id);
+    const product = productsById.get(item.id);
     const next = adjustedQuantity(product, item.quantity, cartAction === "increase" ? 1 : -1);
     if (!validQuantity(product, next)) return;
     item.quantity = next;
@@ -407,6 +343,6 @@ for (const dialog of [productDialog, cartDialog]) {
   });
 }
 
-renderCatalog("all");
+renderCatalog();
 renderCart();
 updateFulfillment();
